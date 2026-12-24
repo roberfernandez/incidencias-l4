@@ -143,14 +143,8 @@ class _HorariosScreenState extends State<HorariosScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provisional =
-        filas.any(
-          (f) =>
-              f['libro'] == 'DESCONOCIDO_NAVIDAD' ||
-              f['estado'] == 'PROVISIONAL_NAVIDAD',
-        ) ||
-        ultimos?['libro'] == 'DESCONOCIDO_NAVIDAD' ||
-        (fecha.year == 2026 && fecha.month == 12 && fecha.day >= 24);
+    final libro = filas.isEmpty ? '' : (filas.first['libro'] ?? '').toString();
+    final mostrarLibro = libro.isNotEmpty && libro != 'DESCONOCIDO_NAVIDAD';
 
     final visibles = filas
         .where(
@@ -198,11 +192,6 @@ class _HorariosScreenState extends State<HorariosScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Les hores de matinada corresponen al final del servei de la data seleccionada.',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  const SizedBox(height: 8),
                   const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -235,33 +224,14 @@ class _HorariosScreenState extends State<HorariosScreen> {
                     )
                   else ...[
                     Text(
-                      '${filas.first['tipo_calendario']} · ${provisional ? 'Llibre de Nadal pendent' : 'Llibre ${filas.first['libro']}'}',
+                      mostrarLibro
+                          ? '${filas.first['tipo_calendario']} · Llibre $libro'
+                          : '${filas.first['tipo_calendario']}',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (provisional)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: Text(
-                          'Horari provisional · El llibre de Nadal encara no està publicat. S’utilitza el de gener com a referència.',
-                          style: TextStyle(color: Colors.amber),
-                        ),
-                      ),
-                    if (filas.any(
-                      (f) =>
-                          f['ajuste_aplicado'] != null &&
-                          f['ajuste_aplicado'] != false &&
-                          f['ajuste_aplicado'] != 0 &&
-                          f['ajuste_aplicado'] != '0',
-                    ))
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: Text(
-                          'Aquest dia inclou un ajust d’horari, ja aplicat a les hores mostrades.',
-                        ),
-                      ),
                     const SizedBox(height: 16),
                     UltimosPasajeCard(datos: ultimos, error: errorUltimos),
                     if (errorUltimos)
